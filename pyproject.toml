@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tiny-agent"
+version = "0.1.0"
+description = "A small terminal coding agent for DeepSeek / OpenAI-compatible APIs"
+readme = "README.md"
+requires-python = ">=3.10"
+# 版本下限说明：openai 3.x、prompt_toolkit 3.0.x、rich 15.x、textual 8.x 是开发时实际测试过的版本；
+# 更低的版本没有测试过，下限只是依赖库自身要求的最低范围，如遇兼容问题请升级依赖。
+dependencies = [
+    "openai>=1.30",
+    "rich>=13",
+    "prompt_toolkit>=3.0.40",
+    "textual>=8.0",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development",
+]
+# 发布到 PyPI 前请补上：license（或 license-files）、authors、[project.urls]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7",
+    "build",
+    "twine",
+    "pexpect>=4; sys_platform != 'win32'",
+    "pyte>=0.8; sys_platform != 'win32'",
+]
+
+[project.scripts]
+tiny-agent = "tiny_agent.cli:main"
+tiny-agent-eval = "tiny_agent.evals:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
