@@ -1,12 +1,15 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tiny-agent"
-version = "0.1.0"
+name = "tiny-cli-agent"
+version = "0.1.1"
 description = "A small terminal coding agent for DeepSeek / OpenAI-compatible APIs"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "wangdejun" }]
 requires-python = ">=3.10"
 # 版本下限说明：openai 3.x、prompt_toolkit 3.0.x、rich 15.x、textual 8.x 是开发时实际测试过的版本；
 # 更低的版本没有测试过，下限只是依赖库自身要求的最低范围，如遇兼容问题请升级依赖。
@@ -26,7 +29,11 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Topic :: Software Development",
 ]
-# 发布到 PyPI 前请补上：license（或 license-files）、authors、[project.urls]
+
+[project.urls]
+Homepage = "https://github.com/wangdejun/tiny-agent"
+Repository = "https://github.com/wangdejun/tiny-agent"
+Issues = "https://github.com/wangdejun/tiny-agent/issues"
 
 [project.optional-dependencies]
 dev = [

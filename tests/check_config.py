@@ -15,7 +15,7 @@ ok("用户目录是 ~/.tiny-agent", m.HOME_DIR == os.path.join(SANDBOX, ".tiny-a
 ok("用户级记忆在 ~/.tiny-agent/AGENT.md", m.USER_MEMORY == os.path.join(SANDBOX, ".tiny-agent", "AGENT.md"), m.USER_MEMORY)
 ok("会话目录在项目的 .tiny-agent/", m.SESSION_DIR.endswith(os.path.join(".tiny-agent", "sessions")))
 ok(".tiny-agent 被搜索工具跳过", ".tiny-agent" in m.SKIP_DIRS)
-ok("版本号", tiny_agent.__version__ == "0.1.0")
+ok("版本号", tiny_agent.__version__ == "0.1.1")
 
 # ---- 取值优先级：环境变量 > 配置文件 > 默认值 ----
 v, src = m.resolve_setting(m.URL_ENVS, "base_url", m.DEFAULT_BASE_URL)
@@ -86,11 +86,11 @@ sys.argv = ["tiny-agent", "--version"]
 with contextlib.redirect_stdout(io.StringIO()) as cap:
     try: m.main(); code = None
     except SystemExit as e: code = e.code
-ok("--version", code == 0 and "tiny-agent 0.1.0" in cap.getvalue(), f"{code} {cap.getvalue()!r}")
+ok("--version", code == 0 and "tiny-agent 0.1.1" in cap.getvalue(), f"{code} {cap.getvalue()!r}")
 sys.argv = ["tiny-agent", "--show-config"]
 with contextlib.redirect_stdout(io.StringIO()) as cap:
     m.main()
-ok("--show-config 不需要创建客户端", "tiny-agent 0.1.0" in cap.getvalue() and m.client is None)
+ok("--show-config 不需要创建客户端", "tiny-agent 0.1.1" in cap.getvalue() and m.client is None)
 sys.argv = ["tiny-agent", "--help"]
 with contextlib.redirect_stdout(io.StringIO()) as cap:
     try: m.main()
@@ -98,7 +98,7 @@ with contextlib.redirect_stdout(io.StringIO()) as cap:
 h = cap.getvalue()
 ok("--help 列出所有选项", all(k in h for k in ("--tui", "--resume", "--plan", "--yes", "--max-steps", "--setup", "--show-config", "--version")))
 r = subprocess.run([sys.executable, "-m", "tiny_agent", "--version"], capture_output=True, text=True, timeout=60, env=dict(os.environ))
-ok("python -m tiny_agent 可用", r.returncode == 0 and "0.1.0" in r.stdout, r.stdout + r.stderr)
+ok("python -m tiny_agent 可用", r.returncode == 0 and "0.1.1" in r.stdout, r.stdout + r.stderr)
 env = {k: v for k, v in os.environ.items() if "API_KEY" not in k}
 r = subprocess.run([sys.executable, "-m", "tiny_agent", "你好"], capture_output=True, text=True, timeout=60, env=env, cwd=SANDBOX)
 ok("没有 key 时命令行报错清楚且无 traceback", r.returncode != 0 and "--setup" in r.stderr and "Traceback" not in r.stderr, r.stderr[-300:])

@@ -2,7 +2,7 @@
 
 一个小型的终端编程 Agent：让大模型在循环里自己决定调用哪个工具（读写文件、搜索、执行命令、派生子 Agent），执行后把结果喂回模型，直到任务完成。思路与 Claude Code 一致，规模小到可以通读，适合学习和实验。默认对接 DeepSeek，任何 OpenAI 兼容的接口都可以使用。
 
-> **状态：Alpha（0.1.0）。** 这是一个教学和实验性质的实现，不是生产级工具。使用前请先阅读下面的[安全须知](#安全须知)。
+> **状态：Alpha（0.1.1）。** 这是一个教学和实验性质的实现，不是生产级工具。使用前请先阅读下面的[安全须知](#安全须知)。
 
 ## 主要功能
 
@@ -22,17 +22,25 @@
 
 ```bash
 # 推荐：用 pipx 安装命令行工具（依赖隔离，不污染系统 Python）
-pipx install .                                   # 在项目根目录执行
-pipx install ./tiny_agent-0.1.0-py3-none-any.whl # 或者安装构建好的 wheel
+pipx install tiny-cli-agent                      # 从 PyPI 安装
+pipx install .                                   # 或在项目根目录从源码安装
 
 # 也可以用 pip
-pip install .
+pip install tiny-cli-agent
 
 # 开发时用可编辑安装（改代码立即生效）
 pip install -e ".[dev]"
 ```
 
-目前还没有发布到 PyPI，所以暂时不能 `pip install tiny-agent`。
+安装后的命令名仍是 `tiny-agent`，PyPI 上的包名是 `tiny-cli-agent`。
+
+升级：
+
+```bash
+pipx upgrade tiny-cli-agent
+```
+
+macOS 自带的 `python3` 可能低于 3.10（例如 3.9），此时用 `pipx install --python python3.12 tiny-cli-agent` 指定较新的解释器。
 
 ## 快速开始
 
@@ -48,34 +56,34 @@ tiny-agent --tui            # 全屏界面
 
 ## 命令行参数
 
-| 参数 | 说明 |
-| --- | --- |
-| `任务文字` | 一次性任务，执行完退出；不给则进入交互模式 |
-| `--plan` | 以计划模式启动 |
-| `--resume [ID]` | 恢复会话；不带 ID 恢复最近一次；若后面跟的不是已有的会话 ID，则当作任务文字 |
-| `--tui` | 全屏界面（Textual） |
-| `--max-steps N` | 主 Agent 每轮最多执行的步数，默认 30 |
-| `--plain` | 纯文本输出（输出被重定向时会自动启用） |
-| `--simple-input` | 不用 prompt_toolkit，改用普通输入 |
-| `--yes` | **自动批准所有确认**，包括执行命令。危险，只用于一次性临时目录和评测 |
-| `--setup` | 交互式配置 |
-| `--show-config` | 显示当前生效的配置及其来源（key 会被遮蔽） |
-| `--version` | 显示版本 |
+| 参数             | 说明                                                                        |
+| ---------------- | --------------------------------------------------------------------------- |
+| `任务文字`       | 一次性任务，执行完退出；不给则进入交互模式                                  |
+| `--plan`         | 以计划模式启动                                                              |
+| `--resume [ID]`  | 恢复会话；不带 ID 恢复最近一次；若后面跟的不是已有的会话 ID，则当作任务文字 |
+| `--tui`          | 全屏界面（Textual）                                                         |
+| `--max-steps N`  | 主 Agent 每轮最多执行的步数，默认 30                                        |
+| `--plain`        | 纯文本输出（输出被重定向时会自动启用）                                      |
+| `--simple-input` | 不用 prompt_toolkit，改用普通输入                                           |
+| `--yes`          | **自动批准所有确认**，包括执行命令。危险，只用于一次性临时目录和评测        |
+| `--setup`        | 交互式配置                                                                  |
+| `--show-config`  | 显示当前生效的配置及其来源（key 会被遮蔽）                                  |
+| `--version`      | 显示版本                                                                    |
 
 ## 交互模式
 
-| 命令 | 说明 |
-| --- | --- |
-| `/plan` | 在计划模式与执行模式之间切换 |
-| `/sessions` | 列出最近的会话 |
-| `/usage` | 查看累计用量 |
-| `/compact` | 手动压缩上下文 |
-| `/memory` | 查看已加载的记忆 |
-| `/todo` | 查看任务清单 |
-| `/expand` | 展开上一次工具输出的完整内容 |
-| `/help` | 显示命令和快捷键 |
-| `# 内容` | 追加一条记忆到项目的 `AGENT.md`，立即生效 |
-| `exit` | 退出 |
+| 命令        | 说明                                      |
+| ----------- | ----------------------------------------- |
+| `/plan`     | 在计划模式与执行模式之间切换              |
+| `/sessions` | 列出最近的会话                            |
+| `/usage`    | 查看累计用量                              |
+| `/compact`  | 手动压缩上下文                            |
+| `/memory`   | 查看已加载的记忆                          |
+| `/todo`     | 查看任务清单                              |
+| `/expand`   | 展开上一次工具输出的完整内容              |
+| `/help`     | 显示命令和快捷键                          |
+| `# 内容`    | 追加一条记忆到项目的 `AGENT.md`，立即生效 |
+| `exit`      | 退出                                      |
 
 终端界面：`Shift+Tab` 切换计划模式，`Alt+Enter` 或行尾反斜杠加回车换行，`/` 和 `@` 弹出补全，`Ctrl+C` 中断任务（空闲时连按两次退出）。
 
@@ -85,11 +93,11 @@ tiny-agent --tui            # 全屏界面
 
 取值顺序：**环境变量 > 配置文件 > 默认值**。可用 `tiny-agent --show-config` 查看每一项实际取自哪里。
 
-| 项目 | 环境变量 | 配置文件字段 | 默认值 |
-| --- | --- | --- | --- |
-| API key | `TINY_AGENT_API_KEY` 或 `DEEPSEEK_API_KEY` | `api_key` | 无（必需） |
-| 接口地址 | `TINY_AGENT_BASE_URL` | `base_url` | `https://api.deepseek.com` |
-| 模型 | `TINY_AGENT_MODEL` 或 `DEEPSEEK_MODEL` | `model` | `deepseek-flash` |
+| 项目     | 环境变量                                   | 配置文件字段 | 默认值                     |
+| -------- | ------------------------------------------ | ------------ | -------------------------- |
+| API key  | `TINY_AGENT_API_KEY` 或 `DEEPSEEK_API_KEY` | `api_key`    | 无（必需）                 |
+| 接口地址 | `TINY_AGENT_BASE_URL`                      | `base_url`   | `https://api.deepseek.com` |
+| 模型     | `TINY_AGENT_MODEL` 或 `DEEPSEEK_MODEL`     | `model`      | `deepseek-flash`           |
 
 其他环境变量：`TINY_AGENT_COMPACT_TOKENS`（触发压缩的阈值，默认 50000）、`TINY_AGENT_YES`（等同 `--yes`）、`TINY_AGENT_PLAIN`、`TINY_AGENT_SIMPLE_INPUT`。
 
@@ -108,17 +116,17 @@ tiny-agent --tui            # 全屏界面
 
 ## 工具与权限
 
-| 工具 | 作用 | 需确认 |
-| --- | --- | --- |
-| `read_file` | 按行读取，`offset` / `limit` 分页，输出带行号，被截断时提示续读位置 | 否 |
-| `glob` | 按文件名查找 | 否 |
-| `grep` | 正则搜索，`path` 可为目录或单个文件 | 否 |
-| `write_file` | 新建或覆盖文件（确认前给预览或 diff） | 是 |
-| `edit_file` | 精确字符串替换（要求匹配唯一） | 是 |
-| `run_bash` | 执行 shell 命令，60 秒超时，不继承终端标准输入 | 是 |
-| `task` | 派生只读子 Agent | 否 |
-| `todo_write` | 更新任务清单 | 否 |
-| `exit_plan_mode` | 提交计划待审批（仅计划模式） | 审批 |
+| 工具             | 作用                                                                | 需确认 |
+| ---------------- | ------------------------------------------------------------------- | ------ |
+| `read_file`      | 按行读取，`offset` / `limit` 分页，输出带行号，被截断时提示续读位置 | 否     |
+| `glob`           | 按文件名查找                                                        | 否     |
+| `grep`           | 正则搜索，`path` 可为目录或单个文件                                 | 否     |
+| `write_file`     | 新建或覆盖文件（确认前给预览或 diff）                               | 是     |
+| `edit_file`      | 精确字符串替换（要求匹配唯一）                                      | 是     |
+| `run_bash`       | 执行 shell 命令，60 秒超时，不继承终端标准输入                      | 是     |
+| `task`           | 派生只读子 Agent                                                    | 否     |
+| `todo_write`     | 更新任务清单                                                        | 否     |
+| `exit_plan_mode` | 提交计划待审批（仅计划模式）                                        | 审批   |
 
 确认时输入 `y` 本次允许，`a` 本会话内对该工具一直允许，`n` 拒绝。
 
@@ -134,14 +142,14 @@ tiny-agent --tui            # 全屏界面
 
 ## 数据存放位置
 
-| 位置 | 内容 |
-| --- | --- |
-| `~/.tiny-agent/config.json` | API key、接口地址、模型 |
-| `~/.tiny-agent/AGENT.md` | 用户级记忆 |
-| `<启动目录>/AGENT.md` | 项目级记忆 |
-| `<启动目录>/.tiny-agent/sessions/` | 会话存档 |
-| `<启动目录>/.tiny-agent/history` | 终端界面的输入历史 |
-| `<启动目录>/.tiny-agent/transcripts/` | `/export` 导出的对话 |
+| 位置                                  | 内容                    |
+| ------------------------------------- | ----------------------- |
+| `~/.tiny-agent/config.json`           | API key、接口地址、模型 |
+| `~/.tiny-agent/AGENT.md`              | 用户级记忆              |
+| `<启动目录>/AGENT.md`                 | 项目级记忆              |
+| `<启动目录>/.tiny-agent/sessions/`    | 会话存档                |
+| `<启动目录>/.tiny-agent/history`      | 终端界面的输入历史      |
+| `<启动目录>/.tiny-agent/transcripts/` | `/export` 导出的对话    |
 
 ## 评测
 
@@ -182,4 +190,4 @@ python -m build             # 构建 wheel 和 sdist 到 dist/
 
 ## 许可证
 
-尚未指定。发布或分享给他人之前，请先添加 `LICENSE` 并在 `pyproject.toml` 里声明。
+本项目使用 [MIT 许可证](https://github.com/wangdejun/tiny-agent/blob/main/LICENSE)。
